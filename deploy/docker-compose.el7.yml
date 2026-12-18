@@ -1,0 +1,12 @@
+# CentOS/RHEL 7 호스트용 추가 설정
+#   CentOS 7 의 libseccomp(2.3.x)는 최신 시스템콜을 몰라 Docker 기본 seccomp 프로필이
+#   pwritev2 등을 "Operation not permitted" 로 막음 → PostgreSQL initdb 등이 실패.
+#   이 호스트에서만 컨테이너의 seccomp 필터를 끈다 (권한 상승 아님, 다른 격리는 유지).
+# 사용: docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.el7.yml up -d
+services:
+  db:
+    security_opt:
+      - seccomp:unconfined
+  manager:
+    security_opt:
+      - seccomp:unconfined

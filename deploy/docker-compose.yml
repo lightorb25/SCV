@@ -1,0 +1,52 @@
+# 실행: docker compose -f deploy/docker-compose.yml up -d --build
+# 접속: https://<서버IP>:8443  → 최초 접속 시 웹 화면에서 master 계정 생성
+# 운영 설정은 모두 웹 UI 에서 합니다. 예외: DB 비밀번호(필수)와 제품 이름은 deploy/.env 로 정합니다
+#   (deploy/.env.example 참고. deploy/.env 는 Git 에 올리지 않음)
+# DB 는 내부 네트워크 전용(외부 미노출)이며 매니저와 DB 컨테이너 사이에서만 쓰입니다.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hardening
+      POSTGRES_USER: hardening
+      POSTGRES_PASSWORD: ${HS_DB_PASSWORD:?deploy/.env 에 HS_DB_PASSWORD 를 설정하세요 (README 설치 절차 참고)}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      # 최초 기동 시 initdb 가 끝날 때까지 기다림 (저사양/구형 커널 서버 고려)
+      test: ["CMD-SHELL", "pg_isready -U hardening -d hardening -h 127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 120s
+
+  manager:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: ${HS_IMAGE:-hardening-manager:latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HS_DATABASE_URL: postgresql+asyncpg://hardening:${HS_DB_PASSWORD:?deploy/.env 에 HS_DB_PASSWORD 를 설정하세요}@db:5432/hardening
+      HS_DATA_DIR: /data
+      SCV_BRAND_SHORT: ${SCV_BRAND_SHORT:-SCV}
+      SCV_BRAND_FULL: ${SCV_BRAND_FULL:-Security Check for Vulnerabilities}
+    ports:
+      - "8443:8443"
+    volumes:
+      - mgrdata:/data
+    networks: [internal, external]
+
+networks:
+  internal:
+    internal: true
+  external: {}
+
+volumes:
+  dbdata:
+  mgrdata:

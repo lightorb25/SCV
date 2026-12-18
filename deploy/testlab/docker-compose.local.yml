@@ -1,0 +1,20 @@
+# 매니저도 같은 PC(Docker)에서 deploy/docker-compose.yml 로 띄운 경우에 추가로 사용
+#   테스트 랩 컨테이너를 매니저와 같은 네트워크(deploy_external)에 붙여 'manager' 이름으로 바로 접속
+# 실행 (PowerShell):
+#   $env:HS_URL="https://manager:8443"; $env:HS_TOKEN="<설치 토큰>"
+#   docker compose -p lab -f deploy/testlab/docker-compose.yml -f deploy/testlab/docker-compose.local.yml up -d
+# SSH 대상은 매니저에서 'ssh-target' (포트 22) 으로 추가
+x-net: &net
+  networks: [default, hs]
+
+services:
+  centos7: *net
+  rocky8: *net
+  rocky9: *net
+  ubuntu22: *net
+  ssh-target: *net
+
+networks:
+  hs:
+    name: deploy_external
+    external: true

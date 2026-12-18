@@ -1,0 +1,8 @@
+**/node_modules
+web/dist
+manager/web_dist
+manager/agent_dist
+manager/data
+**/*.db
+**/__pycache__
+.git

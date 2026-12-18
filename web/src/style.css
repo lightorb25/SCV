@@ -1,0 +1,88 @@
+body { margin: 0; background: #f5f6f8; transition: background .2s; }
+.mono, .mono textarea { font-family: ui-monospace, SFMono-Regular, Consolas, 'D2Coding', monospace !important; font-size: 12.5px; }
+pre.evidence { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 6px; max-height: 60vh; overflow: auto; white-space: pre-wrap; word-break: break-all; font-size: 12px; }
+.page-title { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin-bottom: 20px; }
+.page-title h2 { min-width: 0; flex: 1; margin: 0; font-size: 23px; letter-spacing: -.04em; }
+.stat-card .ant-statistic-content { font-size: 26px; }
+.term-wrap { background: #000; padding: 8px; border-radius: 6px; height: calc(100vh - 230px); }
+
+/* Keep list alignment consistent, including virtual rows. Identity columns use
+   the table's explicit align="left" (inline style) on both headings and cells. */
+.ant-table-wrapper .ant-table .ant-table-cell {
+  text-align: center;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  font-variant-numeric: tabular-nums;
+}
+.ant-table-wrapper .ant-table .ant-table-thead .ant-table-cell { white-space: nowrap; font-size: 13px; }
+.ant-table-wrapper .ant-table-cell .ant-tag { max-width: 100%; margin-inline-end: 0; white-space: normal; word-break: keep-all; }
+.ant-table-wrapper .ant-table-cell .ant-tag + .ant-tag { margin-inline-start: 4px; }
+.ant-table-wrapper .ant-table-cell .ant-badge-status { white-space: nowrap; }
+.ant-table-wrapper .ant-table-cell .ant-space { max-width: 100%; }
+.ant-table-wrapper .ant-table-cell .ant-space-item { min-width: 0; }
+.ant-table-wrapper .ant-table-pagination { align-items: center; }
+.ant-layout-content { min-width: 0; }
+.ant-layout-sider-collapsed .brand-label { display: none; }
+.ant-form-inline { align-items: flex-start; row-gap: 12px; }
+.ant-input-search, .ant-input-group-wrapper { vertical-align: middle; }
+.ant-modal .ant-modal-body, .ant-drawer .ant-drawer-body { overflow-wrap: anywhere; }
+.ant-modal .ant-modal-title, .ant-drawer .ant-drawer-title { overflow-wrap: anywhere; min-width: 0; }
+.ant-modal .ant-modal-footer { padding-top: 14px; border-top: 1px solid var(--scv-border); }
+.ant-modal .ant-modal-header { margin-bottom: 18px; }
+
+/* Desktop list controls */
+.target-tools, .target-actions, .filter-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.target-tools { justify-content: space-between; margin-bottom: 14px; gap: 12px; }
+.target-tools .target-filters { flex: 1 1 420px; }
+.target-actions { margin-left: auto; }
+.target-filters .ant-tag-checkable { padding: 4px 11px; border-radius: 16px; font-size: 13px; margin: 0; }
+.target-filters .ant-tag-checkable:not(.ant-tag-checkable-checked) { background: var(--scv-surface); border-color: var(--scv-border); }
+.target-filters .ant-tag-checkable:not(.ant-tag-checkable-checked):hover { border-color: var(--scv-accent); }
+.filter-bar { margin-bottom: 16px; }
+.server-link { border: none; padding: 0; background: none; font: inherit; color: var(--scv-accent); text-align: left; font-weight: 600; cursor: pointer; }
+.server-link:hover { text-decoration: underline; }
+.stat-grid .stat-card { height: 100%; }
+.stat-grid .ant-card-body { padding: 16px; }
+.stat-grid .ant-statistic-content { font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat-grid .ant-statistic-content-suffix { font-size: 16px; color: var(--scv-muted); white-space: nowrap; }
+.stat-grid .clickable:hover { border-color: var(--scv-accent); }
+
+/* Forms scroll independently so the header actions stay in reach. */
+.editor-heading, .agent-removal { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.editor-actions { flex: none; }
+.editor-modal .editor-heading { padding-bottom: 14px; border-bottom: 1px solid var(--scv-border); }
+.editor-modal .ant-modal-body { max-height: calc(100dvh - 190px); overflow: auto; padding: 4px 8px; margin: 0 -8px; }
+.editor-drawer .ant-drawer-header-title { min-width: 0; padding-inline-end: 16px; }
+.editor-drawer .ant-drawer-extra { flex: none; }
+.editor-kicker { display: block; font-weight: 500; font-size: 12px; color: var(--scv-muted); margin-bottom: 2px; }
+.editor-drawer .ant-drawer-title { line-height: 1.4; }
+.editor-drawer .ant-descriptions-item-label { white-space: nowrap; }
+.editor-drawer .ant-descriptions-item-content { overflow-wrap: anywhere; }
+.editor-drawer .ant-form-item, .editor-modal .ant-form-item { margin-bottom: 18px; }
+.editor-modal .ant-form > .ant-form-item:last-child { margin-bottom: 0; }
+.field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.section-heading { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 28px 0 14px; padding-top: 20px; border-top: 1px solid var(--scv-border); }
+.section-heading:first-child { margin-top: 0; padding-top: 0; border: 0; }
+.section-heading::before { content: ''; width: 4px; height: 15px; border-radius: 2px; background: var(--scv-accent); }
+.agent-removal { margin-top: 28px; padding: 16px; border: 1px solid var(--scv-border); background: var(--scv-subtle); border-radius: 10px; }
+.target-picker .ant-modal-body { max-height: calc(100dvh - 216px); overflow: auto; }
+
+.navigation.ant-layout-sider { position: sticky; top: 0; height: 100dvh; overflow: auto; }
+.location, .user-menu { display: flex; align-items: center; gap: 10px; }
+.location { margin-right: auto; }
+.user-menu { cursor: pointer; }
+.user-menu .ant-typography { max-width: 220px; }
+.ant-drawer-header-title { min-width: 0; }
+
+/* Keep names to one line even in virtual cells and flex containers. */
+.name-text { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.name-focus, .server-link { display: block; min-width: 0; max-width: 100%; }
+.name-focus:focus-visible, .server-link:focus-visible { outline: 2px solid var(--scv-accent); outline-offset: 2px; }
+.cell-line { display: flex; align-items: center; gap: 6px; justify-content: center; }
+.cell-line > :not(.name-focus) { flex: none; }
+.picked-server.ant-tag { display: inline-flex; align-items: center; max-width: min(240px, 100%); }
+.picked-server .ant-tag-content { min-width: 0; }
+.server-table .ant-table-tbody .ant-table-cell { height: 52px; white-space: nowrap; }
+.server-table .ant-table-cell .ant-tag { white-space: nowrap; }
+.ant-table-wrapper .ant-table-cell .name-focus { width: 100%; }
