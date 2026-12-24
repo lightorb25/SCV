@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 from datetime import datetime, timedelta, timezone
 
 import pyotp
@@ -85,13 +84,9 @@ async def login(body: LoginIn, request: Request, db: AsyncSession = Depends(get_
             await db.commit()
         await audit(db, body.username, "auth.login", "", {"reason": "bad_credentials"}, ip, False)
         raise HTTPException(401, "아이디 또는 비밀번호가 올바르지 않습니다")
-    # 가입 신청 상태는 비밀번호가 맞을 때만 알려 준다
-    if u.status == "pending":
-        await audit(db, u.username, "auth.login", "", {"reason": "signup_pending"}, ip, False)
-        raise HTTPException(403, "가입 승인 대기 중입니다. master 가 승인하면 로그인할 수 있습니다")
-    if u.status == "rejected":
-        await audit(db, u.username, "auth.login", "", {"reason": "signup_rejected"}, ip, False)
-        raise HTTPException(403, "가입 신청이 거절되었습니다. 관리자에게 문의하세요")
+    if u.status in ("pending", "rejected"):  # 예전 회원가입 신청으로 남은 미승인 계정 (비밀번호가 맞을 때만 알려 준다)
+        await audit(db, u.username, "auth.login", "", {"reason": "not_approved"}, ip, False)
+        raise HTTPException(403, "사용 승인이 되지 않은 계정입니다. master 에게 문의하세요")
     from .. import inactivity
     await inactivity.disable_if_dormant(db, u)  # 점검 주기 사이에 만료된 계정도 바로 처리
     if not u.is_active and u.disabled_reason == "dormant":
@@ -151,56 +146,6 @@ async def change_password(body: PwIn, request: Request, u: User = Depends(curren
     await db.commit()
     await audit(db, u.username, "auth.password_change", "", {}, client_ip(request))
     return {"token": issue_token(u)}
-
-
-# ------------------------------------------------------------ 회원가입 신청 (master 승인 후 사용)
-_signup_hits: dict[str, list[float]] = {}
-
-
-@router.get("/auth/signup")
-async def signup_enabled():
-    return {"enabled": bool(settings_store.get("signup_enabled"))}
-
-
-class SignupIn(BaseModel):
-    username: str
-    display_name: str
-    password: str
-    dept: str = ""
-    contact: str = ""
-    reason: str = ""
-
-
-@router.post("/auth/signup")
-async def signup(body: SignupIn, request: Request, db: AsyncSession = Depends(get_db)):
-    ip = client_ip(request)
-    if not ip_allowed(ip):
-        raise HTTPException(403, "허용되지 않은 접속 IP")
-    if not settings_store.get("signup_enabled"):
-        raise HTTPException(403, "회원가입 신청을 받지 않습니다. 관리자에게 계정을 요청하세요")
-    now_ts = datetime.now(timezone.utc).timestamp()
-    hits = [t for t in _signup_hits.get(ip, []) if now_ts - t < 3600]
-    if len(hits) >= 5:
-        raise HTTPException(429, "가입 신청이 너무 많습니다. 잠시 후 다시 시도하세요")
-    username = body.username.strip()
-    if not re.fullmatch(r"[A-Za-z0-9._-]{3,32}", username):
-        raise HTTPException(400, "아이디는 영문·숫자·. _ - 로 3~32자입니다")
-    if not body.display_name.strip():
-        raise HTTPException(400, "이름을 입력하세요")
-    if body.password.lower() == username.lower():
-        raise HTTPException(400, "비밀번호를 아이디와 다르게 정하세요")
-    check_password_policy(body.password)
-    if (await db.execute(select(User).where(User.username == username))).scalar_one_or_none():
-        raise HTTPException(409, "이미 사용 중인 아이디입니다")
-    info = {"dept": body.dept.strip()[:128], "contact": body.contact.strip()[:128], "reason": body.reason.strip()[:500]}
-    u = User(username=username, display_name=body.display_name.strip()[:128], password_hash=hash_password(body.password),
-             role="viewer", group_scope=[], is_active=False, status="pending", signup_info=info,
-             must_change_password=False)
-    db.add(u)
-    await db.commit()
-    _signup_hits[ip] = hits + [now_ts]
-    await audit(db, username, "auth.signup", username, {"dept": info["dept"]}, ip)
-    return {"ok": True}
 
 
 class ThemeIn(BaseModel):

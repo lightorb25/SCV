@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { Avatar, Badge, Button, Dropdown, Layout, Menu, Spin, Tag, Typography, theme as antTheme } from 'antd'
+import { App as AntApp, Avatar, Button, Dropdown, Layout, Menu, Spin, Tag, Typography, theme as antTheme } from 'antd'
 import {
   MenuFoldOutlined, MenuUnfoldOutlined, AppstoreOutlined, AuditOutlined, CloudServerOutlined, DashboardOutlined, FileExcelOutlined, FileProtectOutlined,
   FileSearchOutlined, LogoutOutlined, PlayCircleOutlined, SafetyCertificateOutlined, SettingOutlined, TeamOutlined,
   ToolOutlined, UserOutlined, HistoryOutlined, BgColorsOutlined, CloudUploadOutlined, LockOutlined, ApiOutlined, CheckOutlined, ThunderboltOutlined,
 } from '@ant-design/icons'
-import { api, setToken, setUnauthorizedHandler, getToken, ROLE_LABEL, type User } from './api'
+import { api, ApiError, setToken, setUnauthorizedHandler, getToken, ROLE_LABEL, type User } from './api'
 import { AuthCtx, isAdmin, isMaster } from './auth'
 import Logo from './components/Logo'
 import { THEMES, useTheme, type ThemeName } from './theme'
@@ -45,6 +45,16 @@ export default function App() {
   const loc = useLocation()
   const th = useTheme()
   const { token } = antTheme.useToken()
+  const { message } = AntApp.useApp()
+  // 화면에서 따로 처리하지 않은 저장·실행 오류를 알린다. 주기적인 조회(GET) 실패는 반복 알림이 되므로 제외
+  useEffect(() => {
+    const f = (ev: PromiseRejectionEvent) => {
+      const e = ev.reason
+      if (e instanceof ApiError && e.method !== 'GET' && e.status !== 401) message.error({ content: e.message, key: e.message, duration: 5 })
+    }
+    window.addEventListener('unhandledrejection', f)
+    return () => window.removeEventListener('unhandledrejection', f)
+  }, [message])
   // 로그인한 사용자에 저장된 테마를 적용 (다른 PC 에서 로그인해도 유지)
   useEffect(() => { if (user?.theme && user.theme !== th.name) th.setName(user.theme as ThemeName) }, [user?.theme])
   const changeTheme = async (n: ThemeName) => {
@@ -70,16 +80,6 @@ export default function App() {
       setLoading(false)
     })()
   }, [])
-
-  // master: 가입 승인 대기 건수 (메뉴 배지)
-  const [pending, setPending] = useState(0)
-  useEffect(() => {
-    if (user?.role !== 'master' || user.need_totp_setup) return
-    const f = () => api('/api/users/pending-count').then((r) => setPending(r.count)).catch(() => {})
-    f(); const t = setInterval(f, 60000)
-    window.addEventListener('scv:pending-changed', f)
-    return () => { clearInterval(t); window.removeEventListener('scv:pending-changed', f) }
-  }, [user?.role, user?.need_totp_setup])
 
   // 세션 연장: 활동 중이면 10분마다 토큰 갱신
   useEffect(() => {
@@ -117,9 +117,9 @@ export default function App() {
   }
   // 설정 그룹: master 는 전체, 관리자는 에이전트만 (서버 API 도 같은 기준으로 막음)
   const config = isAdmin(user) && {
-    key: 'g-config', icon: <Badge dot={isMaster(user) && pending > 0} offset={[4, 0]}><SettingOutlined /></Badge>, label: '설정',
+    key: 'g-config', icon: <SettingOutlined />, label: '설정',
     children: [
-      isMaster(user) && { key: '/users', icon: <TeamOutlined />, label: <span>사용자 관리 {pending > 0 && <Badge count={pending} size="small" style={{ marginLeft: 4 }} />}</span> },
+      isMaster(user) && { key: '/users', icon: <TeamOutlined />, label: '사용자 관리' },
       { key: '/agents', icon: <AppstoreOutlined />, label: '에이전트' },
       isMaster(user) && { key: '/settings', icon: <ToolOutlined />, label: '시스템 설정' },
       isMaster(user) && { key: '/tls', icon: <LockOutlined />, label: 'TLS 인증서' },

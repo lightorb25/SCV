@@ -27,8 +27,8 @@ class User(Base):
     totp_secret: Mapped[str | None] = mapped_column(String(64), nullable=True)
     theme: Mapped[str] = mapped_column(String(16), default="classic", server_default=text("'classic'"))  # classic | white | dark
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    status: Mapped[str] = mapped_column(String(16), default="approved", server_default=text("'approved'"))  # approved | pending(가입 승인 대기) | rejected
-    signup_info: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # 가입 신청 내용: 소속, 연락처, 사유
+    status: Mapped[str] = mapped_column(String(16), default="approved", server_default=text("'approved'"))  # approved | pending/rejected(없어진 회원가입 기능으로 남은 미승인 계정)
+    signup_info: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # 예전 가입 신청 내용 (기존 DB 호환용)
     active_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # 승인·재활성화 시각 (장기 미접속 기준)
     disabled_reason: Mapped[str | None] = mapped_column(String(32), nullable=True)  # dormant = 장기 미접속 자동 비활성화
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=False)

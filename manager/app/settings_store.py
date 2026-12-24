@@ -17,7 +17,6 @@ DEFAULTS: dict[str, tuple] = {
     "password_require_classes": (3, "보안", "비밀번호 문자 종류 최소 개수", "대/소문자, 숫자, 특수문자 중", "int"),
     "login_max_failures": (5, "보안", "로그인 실패 잠금 횟수", "", "int"),
     "login_lock_minutes": (30, "보안", "계정 잠금 시간(분)", "", "int"),
-    "signup_enabled": (True, "보안", "회원가입 신청 허용", "로그인 화면에 [회원가입 신청]을 보여 줍니다. 신청한 계정은 master 가 승인하기 전까지 로그인할 수 없습니다", "bool"),
     "inactive_disable_days": (90, "보안", "장기 미접속 계정 자동 비활성화(일)", "마지막 로그인 후 이 기간 동안 접속하지 않은 계정을 비활성화합니다. 0 이면 사용 안 함. 마지막 남은 master 는 제외", "int"),
     "totp_policy": ("all", "보안", "OTP(2단계 인증) 적용 대상", "OTP 를 아직 등록하지 않은 사용자는 로그인 직후 등록 화면으로 이동하며, 등록 전에는 다른 기능을 쓸 수 없습니다", "select", ["all", "master", "off"]),
     "allowed_client_cidrs": ([], "보안", "웹 접속 허용 IP 대역", "비우면 제한 없음 (예: 10.0.0.0/8)", "list"),

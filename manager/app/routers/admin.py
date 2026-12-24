@@ -47,7 +47,7 @@ async def create_user(body: UserIn, request: Request, me: User = Depends(master)
     if body.role not in ("master", "admin", "viewer"):
         raise HTTPException(400, "역할이 올바르지 않습니다")
     if (await db.execute(select(User).where(User.username == body.username))).scalar_one_or_none():
-        raise HTTPException(409, "이미 존재하는 아이디입니다")
+        raise HTTPException(409, {"message": "이미 존재하는 아이디입니다", "field": "username"})
     check_password_policy(body.password)
     u = User(username=body.username, display_name=body.display_name or body.username,
              password_hash=hash_password(body.password), role=body.role, can_shell=bool(body.can_shell),
@@ -118,51 +118,6 @@ async def reset_totp(uid: int, request: Request, me: User = Depends(master), db:
     await db.commit()
     await audit(db, me.username, "user.reset_totp", u.username, {}, client_ip(request))
     return {"ok": True}
-
-
-# ------------------------------------------------------------ 회원가입 승인
-@router.get("/users/pending-count")
-async def pending_count(_: User = Depends(master), db: AsyncSession = Depends(get_db)):
-    return {"count": (await db.execute(select(func.count()).select_from(User).where(User.status == "pending"))).scalar()}
-
-
-class ApproveIn(BaseModel):
-    role: str = "viewer"
-    group_scope: list[int] = []
-
-
-@router.post("/users/{uid}/approve")
-async def approve_user(uid: int, body: ApproveIn, request: Request, me: User = Depends(master),
-                       db: AsyncSession = Depends(get_db)):
-    u = await db.get(User, uid)
-    if not u or u.status not in ("pending", "rejected"):
-        raise HTTPException(404, "승인할 가입 신청이 없습니다")
-    if body.role not in ("master", "admin", "viewer"):
-        raise HTTPException(400, "역할이 올바르지 않습니다")
-    u.role, u.group_scope = body.role, ([] if body.role == "master" else body.group_scope)
-    u.status, u.is_active = "approved", True
-    u.active_since = datetime.now(timezone.utc)
-    u.token_version += 1
-    await db.commit()
-    await audit(db, me.username, "user.approve", u.username, {"role": u.role, "group_scope": u.group_scope}, client_ip(request))
-    return user_out(u)
-
-
-class RejectIn(BaseModel):
-    reason: str = ""
-
-
-@router.post("/users/{uid}/reject")
-async def reject_user(uid: int, body: RejectIn, request: Request, me: User = Depends(master),
-                      db: AsyncSession = Depends(get_db)):
-    u = await db.get(User, uid)
-    if not u or u.status != "pending":
-        raise HTTPException(404, "거절할 가입 신청이 없습니다")
-    u.status, u.is_active = "rejected", False
-    u.signup_info = {**(u.signup_info or {}), "reject_reason": body.reason[:500]}
-    await db.commit()
-    await audit(db, me.username, "user.reject", u.username, {"reason": body.reason[:500]}, client_ip(request))
-    return user_out(u)
 
 
 @router.delete("/users/{uid}")

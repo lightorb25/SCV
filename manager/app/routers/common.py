@@ -10,11 +10,12 @@ from .. import settings_store
 def check_password_policy(pw: str) -> None:
     n = settings_store.get("password_min_length")
     if len(pw) < n:
-        raise HTTPException(400, f"비밀번호는 {n}자 이상이어야 합니다")
+        raise HTTPException(400, {"message": f"비밀번호는 {n}자 이상이어야 합니다", "field": "password"})
     classes = sum(bool(re.search(p, pw)) for p in (r"[a-z]", r"[A-Z]", r"\d", r"[^A-Za-z0-9]"))
     need = settings_store.get("password_require_classes")
     if classes < need:
-        raise HTTPException(400, f"대문자/소문자/숫자/특수문자 중 {need}종류 이상을 포함해야 합니다")
+        raise HTTPException(400, {"message": f"비밀번호에 대문자/소문자/숫자/특수문자 중 {need}종류 이상을 포함해야 합니다",
+                                  "field": "password"})
 
 
 def user_out(u) -> dict:

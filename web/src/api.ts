@@ -9,7 +9,8 @@ export type User = {
 export class ApiError extends Error {
   status: number
   data: any
-  constructor(status: number, message: string, data?: any) { super(message); this.status = status; this.data = data }
+  method: string
+  constructor(status: number, message: string, data?: any, method = 'GET') { super(message); this.status = status; this.data = data; this.method = method }
 }
 
 let onUnauthorized: () => void = () => {}
@@ -24,15 +25,16 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   let body: any
   if (opts.form) body = opts.form
   else if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(opts.body) }
-  const r = await fetch(path, { method: opts.method || (body ? 'POST' : 'GET'), headers, body })
+  const method = opts.method || (body ? 'POST' : 'GET')
+  const r = await fetch(path, { method, headers, body })
   if (opts.raw && r.ok) return r as any
   const ct = r.headers.get('content-type') || ''
   const data = ct.includes('json') ? await r.json() : await r.text()
   if (!r.ok) {
     if (r.status === 401 && path !== '/api/auth/login') onUnauthorized()
     const d = (data && data.detail) ?? data
-    const msg = typeof d === 'string' ? d : (d?.message || (Array.isArray(d) ? d.map((x: any) => x.msg).join(', ') : '요청 실패'))
-    throw new ApiError(r.status, msg, d)
+    const msg = !ct.includes('json') ? `요청을 처리하지 못했습니다 (HTTP ${r.status})` : typeof d === 'string' ? d : (d?.message || (Array.isArray(d) ? d.map((x: any) => x.msg).join(', ') : '요청 실패'))
+    throw new ApiError(r.status, msg, d, method)
   }
   return data as T
 }
