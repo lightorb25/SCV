@@ -1,0 +1,48 @@
+# 점검 테스트 랩 (선택 사항) - Windows PC 의 Docker Desktop(WSL2) 또는 아무 Docker 호스트에서 실행
+#   README 의 "테스트 환경" 절 참고.  매니저 운영 서버에는 띄우지 마세요.
+# 실행 (PowerShell):
+#   $env:HS_URL="https://<매니저IP>:8443"; $env:HS_TOKEN="<설치 토큰>"
+#   docker compose -f deploy/testlab/docker-compose.yml up -d
+x-agent: &agent
+  restart: unless-stopped
+  entrypoint: ["sh", "/lab/agent-entrypoint.sh"]
+  environment:
+    HS_URL: ${HS_URL:-}
+    HS_TOKEN: ${HS_TOKEN:-}
+    HS_PIN: ${HS_PIN:-}
+    # PC 에 프록시가 설정돼 있으면 Docker Desktop 이 컨테이너에도 넣어 주므로, 매니저 주소는 프록시를 거치지 않게 함
+    NO_PROXY: manager,host.docker.internal,localhost,127.0.0.1
+    no_proxy: manager,host.docker.internal,localhost,127.0.0.1
+  volumes:
+    - ./agent-entrypoint.sh:/lab/agent-entrypoint.sh:ro
+
+services:
+  centos7:
+    <<: *agent
+    image: centos:7
+    hostname: lab-centos7
+  rocky8:
+    <<: *agent
+    image: rockylinux/rockylinux:8
+    hostname: lab-rocky8
+  rocky9:
+    <<: *agent
+    image: rockylinux/rockylinux:9
+    hostname: lab-rocky9
+  ubuntu22:
+    <<: *agent
+    image: ubuntu:22.04
+    hostname: lab-ubuntu22
+
+  # 에이전트리스(SSH) 점검 연습용 - 매니저에서 <이 PC IP>:2222 로 접속
+  ssh-target:
+    image: ubuntu:22.04
+    hostname: lab-ssh
+    restart: unless-stopped
+    entrypoint: ["sh", "/lab/ssh-entrypoint.sh"]
+    environment:
+      HS_LAB_SSH_PASSWORD: ${HS_LAB_SSH_PASSWORD:-}   # 비우면 무작위 생성 (docker logs 로 확인)
+    ports:
+      - "2222:22"
+    volumes:
+      - ./ssh-entrypoint.sh:/lab/ssh-entrypoint.sh:ro

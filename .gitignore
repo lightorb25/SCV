@@ -1,0 +1,14 @@
+node_modules/
+web/dist/
+manager/web_dist/
+manager/agent_dist/
+manager/data/
+*.db
+__pycache__/
+*.pyc
+.venv/
+venv/
+agent/dist/
+.ca-test.crt
+*.tsbuildinfo
+deploy/.env

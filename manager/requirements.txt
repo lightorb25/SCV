@@ -1,0 +1,15 @@
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+sqlalchemy[asyncio]==2.1.10
+asyncpg
+aiosqlite
+argon2-cffi
+pyjwt
+openpyxl==3.1.5
+asyncssh==2.24.2
+pywinrm==0.5.0
+pyyaml
+cryptography
+pyotp
+croniter
+python-multipart
